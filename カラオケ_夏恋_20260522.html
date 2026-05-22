@@ -1,0 +1,651 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>シド『夏恋』をカラオケで歌える日本人の割合</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;700;900&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      /* カラーパレット */
+      --primary: #0A2463;      /* 深いネイビー（信頼感・全体テーマ） */
+      --secondary: #3E92CC;    /* 爽やかなブルー（夏・アクセント） */
+      --accent: #D8315B;       /* アクセントレッド（強調・ターゲット値） */
+      --accent-light: #FFF0F3;
+      --success: #38B000;
+      --success-light: #E8F5E9;
+      --warning: #F4A261;
+      --warning-light: #FFF3E0;
+      --bg-body: #F4F6F9;
+      --bg-card: #FFFFFF;
+      --text-main: #2B2D42;
+      --text-muted: #5C677D;
+      --border: #D1D8E0;
+
+      /* タイポグラフィ */
+      --font-family: 'Noto Sans JP', sans-serif;
+      --fs-base: 16px;
+      --fs-min: 0.95rem; /* 依頼事項に基づく最小フォントサイズ制限 */
+      --fs-sm: 1rem;
+      --fs-md: 1.125rem;
+      --fs-lg: 1.5rem;
+      --fs-xl: 2rem;
+      --fs-xxl: 3rem;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: var(--font-family);
+      font-size: var(--fs-base);
+      color: var(--text-main);
+      background-color: var(--bg-body);
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* 構造レイアウト */
+    .doc-container {
+      max-width: 1000px;
+      margin: 0 auto;
+      background-color: var(--bg-card);
+      box-shadow: 0 10px 30px rgba(0,0,0,0.08);
+      padding: 3rem 4rem;
+    }
+
+    /* メタ情報 */
+    .doc-meta {
+      text-align: right;
+      color: var(--text-muted);
+      font-size: var(--fs-min);
+      margin-bottom: 1rem;
+      font-weight: 700;
+    }
+
+    /* タイトルエリア */
+    .doc-title-area {
+      text-align: center;
+      margin-bottom: 3rem;
+      padding-bottom: 2rem;
+      border-bottom: 4px solid var(--primary);
+    }
+    .doc-title-area h1 {
+      font-size: var(--fs-xl);
+      color: var(--primary);
+      line-height: 1.4;
+      font-weight: 900;
+    }
+    .doc-title-area .sub-title {
+      font-size: var(--fs-md);
+      color: var(--secondary);
+      margin-top: 1rem;
+      font-weight: 700;
+    }
+
+    /* セクション共通 */
+    .section {
+      margin-bottom: 4rem;
+    }
+    .section-title {
+      font-size: var(--fs-lg);
+      color: var(--primary);
+      border-left: 6px solid var(--secondary);
+      padding-left: 1rem;
+      margin-bottom: 2rem;
+      font-weight: 900;
+      display: flex;
+      align-items: center;
+    }
+
+    /* 結論セクション */
+    .conclusion-box {
+      background: linear-gradient(135deg, var(--primary), var(--secondary));
+      color: #fff;
+      border-radius: 12px;
+      padding: 3rem;
+      text-align: center;
+      box-shadow: 0 8px 20px rgba(62, 146, 204, 0.3);
+      position: relative;
+      overflow: hidden;
+    }
+    .conclusion-box::before {
+      content: '';
+      position: absolute;
+      top: -50px;
+      left: -50px;
+      width: 150px;
+      height: 150px;
+      background: rgba(255,255,255,0.1);
+      border-radius: 50%;
+    }
+    .conclusion-label {
+      font-size: var(--fs-md);
+      font-weight: 700;
+      margin-bottom: 0.5rem;
+      letter-spacing: 2px;
+      color: #E0E8F5;
+    }
+    .conclusion-value {
+      font-size: 4rem;
+      font-weight: 900;
+      line-height: 1.1;
+      margin-bottom: 1rem;
+      text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+    }
+    .conclusion-median {
+      font-size: var(--fs-lg);
+      background: rgba(0,0,0,0.2);
+      display: inline-block;
+      padding: 0.5rem 2rem;
+      border-radius: 30px;
+      font-weight: 700;
+    }
+
+    /* 推測モデル（ファネル） */
+    .funnel-container {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+    }
+    .funnel-step {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 1rem 2rem;
+      color: white;
+      font-weight: 700;
+      font-size: var(--fs-md);
+      border-radius: 8px;
+      position: relative;
+    }
+    .funnel-step span:last-child {
+      font-size: var(--fs-lg);
+      font-weight: 900;
+    }
+    .funnel-1 {
+      width: 100%;
+      background-color: #BDE0FE;
+      color: var(--primary);
+    }
+    .funnel-2 {
+      width: 75%;
+      background-color: #A2D2FF;
+      color: var(--primary);
+    }
+    .funnel-3 {
+      width: 50%;
+      background-color: var(--accent);
+      box-shadow: 0 4px 15px rgba(216, 49, 91, 0.4);
+    }
+    .funnel-arrow {
+      color: var(--border);
+      font-size: 2rem;
+      line-height: 1;
+    }
+
+    /* 根拠グリッド（4要素） */
+    .grid-container {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 2rem;
+    }
+    .card {
+      background-color: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 2rem;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.03);
+      position: relative;
+      overflow: hidden;
+    }
+    .card-header {
+      display: flex;
+      align-items: center;
+      margin-bottom: 1.5rem;
+      border-bottom: 2px solid var(--bg-body);
+      padding-bottom: 1rem;
+    }
+    .card-number {
+      background-color: var(--primary);
+      color: white;
+      width: 32px;
+      height: 32px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      border-radius: 50%;
+      font-weight: 900;
+      margin-right: 1rem;
+      font-size: var(--fs-md);
+    }
+    .card-title {
+      font-size: var(--fs-md);
+      font-weight: 700;
+      color: var(--primary);
+    }
+    .card-subtitle {
+      font-size: var(--fs-min);
+      color: var(--accent);
+      font-weight: 700;
+      margin-bottom: 1rem;
+      display: inline-block;
+      background: var(--accent-light);
+      padding: 0.2rem 0.8rem;
+      border-radius: 4px;
+    }
+
+    /* カード内のリスト・ブロック表現 */
+    .list-box {
+      margin-bottom: 1.5rem;
+    }
+    .list-box h4 {
+      font-size: var(--fs-min);
+      color: var(--text-muted);
+      margin-bottom: 0.5rem;
+      border-bottom: 1px dashed var(--border);
+      padding-bottom: 0.3rem;
+    }
+    .list-box ul {
+      list-style: none;
+    }
+    .list-box li {
+      position: relative;
+      padding-left: 1.5rem;
+      margin-bottom: 0.5rem;
+      font-size: var(--fs-min);
+      line-height: 1.5;
+    }
+    .list-box li::before {
+      content: "•";
+      color: var(--secondary);
+      position: absolute;
+      left: 0;
+      font-weight: bold;
+      font-size: 1.2rem;
+    }
+
+    .vs-layout {
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+    }
+    .vs-box {
+      padding: 1rem;
+      border-radius: 6px;
+    }
+    .vs-box.positive {
+      background-color: var(--success-light);
+      border-left: 4px solid var(--success);
+    }
+    .vs-box.negative {
+      background-color: var(--warning-light);
+      border-left: 4px solid var(--warning);
+    }
+    .vs-title {
+      font-weight: 700;
+      margin-bottom: 0.5rem;
+      font-size: var(--fs-min);
+    }
+    .vs-box ul {
+      list-style: none;
+    }
+    .vs-box li {
+      font-size: var(--fs-min);
+      margin-bottom: 0.3rem;
+      display: flex;
+      align-items: flex-start;
+      gap: 0.5rem;
+    }
+
+    /* 比較グラフ */
+    .chart-container {
+      background: var(--bg-body);
+      padding: 2rem;
+      border-radius: 8px;
+    }
+    .chart-row {
+      display: flex;
+      align-items: center;
+      margin-bottom: 1.2rem;
+    }
+    .chart-row:last-child {
+      margin-bottom: 0;
+    }
+    .chart-label {
+      width: 220px;
+      font-weight: 700;
+      font-size: var(--fs-min);
+      color: var(--text-main);
+    }
+    .chart-bar-area {
+      flex: 1;
+      background-color: #E2E8F0;
+      height: 28px;
+      border-radius: 14px;
+      overflow: hidden;
+      position: relative;
+    }
+    .chart-bar {
+      height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      padding-right: 12px;
+      font-weight: 900;
+      font-size: var(--fs-min);
+      color: white;
+      transition: width 0.5s ease;
+    }
+    .chart-bar.bg-gray { background-color: #94A3B8; }
+    .chart-bar.bg-blue { background-color: var(--secondary); }
+    .chart-bar.bg-red { background-color: var(--accent); }
+
+    /* 注意点 */
+    .notes-box {
+      background-color: #F8F9FA;
+      border: 1px solid var(--border);
+      padding: 1.5rem 2rem;
+      border-radius: 8px;
+    }
+    .notes-box h4 {
+      font-size: var(--fs-sm);
+      color: var(--text-muted);
+      margin-bottom: 1rem;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+    .notes-box ul {
+      list-style: none;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 1rem;
+    }
+    .notes-box li {
+      font-size: var(--fs-min);
+      background: white;
+      padding: 0.4rem 1rem;
+      border-radius: 20px;
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+    }
+
+    /* レスポンシブ */
+    @media (max-width: 768px) {
+      .doc-container {
+        padding: 1.5rem;
+      }
+      .grid-container {
+        grid-template-columns: 1fr;
+      }
+      .chart-row {
+        flex-direction: column;
+        align-items: flex-start;
+      }
+      .chart-label {
+        width: 100%;
+        margin-bottom: 0.5rem;
+      }
+      .chart-bar-area {
+        width: 100%;
+      }
+      .conclusion-value {
+        font-size: 3rem;
+      }
+      .funnel-step {
+        flex-direction: column;
+        text-align: center;
+        gap: 0.5rem;
+      }
+    }
+  </style>
+</head>
+<body>
+
+<div class="doc-container">
+  
+  <div class="doc-meta">
+    推測作成日: 2026-05-22
+  </div>
+
+  <div class="doc-title-area">
+    <h1>シド『夏恋』を一般的なカラオケで<br>最後まで無理なく歌える日本人の割合</h1>
+    <div class="sub-title">難易度・認知率・世代分布から導く推測モデル</div>
+  </div>
+
+  <!-- 結論 -->
+  <div class="section">
+    <div class="conclusion-box">
+      <div class="conclusion-label">推測結論</div>
+      <div class="conclusion-value">おおよそ 3〜8%</div>
+      <div class="conclusion-median">中央値イメージ 5%前後</div>
+    </div>
+  </div>
+
+  <!-- 推測モデル -->
+  <div class="section">
+    <h2 class="section-title">段階減衰モデル（ざっくり推測）</h2>
+    <div class="funnel-container">
+      <div class="funnel-step funnel-1">
+        <span>曲認知あり</span>
+        <span>15〜25%</span>
+      </div>
+      <div class="funnel-arrow">▼</div>
+      <div class="funnel-step funnel-2">
+        <span>フルである程度覚えている</span>
+        <span>8〜15%</span>
+      </div>
+      <div class="funnel-arrow">▼</div>
+      <div class="funnel-step funnel-3">
+        <span>実際に最後まで歌える</span>
+        <span>3〜8%</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- 根拠 -->
+  <div class="section">
+    <h2 class="section-title">推測の根拠（4つの要因）</h2>
+    
+    <div class="grid-container">
+      
+      <!-- 根拠1 -->
+      <div class="card">
+        <div class="card-header">
+          <div class="card-number">1</div>
+          <div class="card-title">曲自体の難易度</div>
+        </div>
+        <div class="card-subtitle">難易度：中〜やや高め</div>
+        
+        <div class="list-box">
+          <h4>歌唱のハードル</h4>
+          <ul>
+            <li>男性としては高音域寄り</li>
+            <li>地声⇔裏声の切替が必要になりやすい</li>
+            <li>Aメロは低めだが、サビで急に上がる</li>
+            <li>ビブラートや語尾処理で“ごまかしにくい”</li>
+            <li>マオの発声が独特で、音程が不安定になりやすい</li>
+          </ul>
+        </div>
+        
+        <div class="vs-layout">
+          <div class="vs-box negative">
+            <div class="vs-title">一般男性の傾向</div>
+            <ul>
+              <li>⚠️ サビ後半で苦しくなる人が多い</li>
+              <li>⚠️ キー変更なしでは安定しない</li>
+            </ul>
+          </div>
+          <div class="vs-box positive">
+            <div class="vs-title">習熟・緩和要因（完全な難曲にならない理由）</div>
+            <ul>
+              <li>✅ 女性はキー変更すれば比較的歌いやすい</li>
+              <li>✅ V系・00年代バンド好き層は習熟率が高い</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+
+      <!-- 根拠2 -->
+      <div class="card">
+        <div class="card-header">
+          <div class="card-number">2</div>
+          <div class="card-title">認知率・接触率</div>
+        </div>
+        <div class="card-subtitle">知名度はあるが「超定番」ではない</div>
+        
+        <div class="list-box" style="margin-bottom: 2rem;">
+          <h4>2007年前後のV系・バンドブーム文脈での立ち位置</h4>
+          <p style="font-size: var(--fs-min); color: var(--text-muted); margin-bottom: 1rem;">
+            一部層には高い知名度があるものの、日本全体で見ると以下のレベルには達していません。
+          </p>
+          <ul>
+            <li><del>国民的大ヒット曲</del></li>
+            <li><del>学校定番曲</del></li>
+            <li><del>カラオケ超定番</del></li>
+          </ul>
+        </div>
+        
+        <div class="vs-box negative">
+          <div class="vs-title">結果として割合を下げる要因</div>
+          <p style="font-size: var(--fs-min); line-height: 1.5;">
+            そもそも<b>「メロディを最後まで覚えている人」</b>や<b>「カラオケで複数回歌った経験者」</b>が限定的になります。
+          </p>
+        </div>
+      </div>
+
+      <!-- 根拠3 -->
+      <div class="card">
+        <div class="card-header">
+          <div class="card-number">3</div>
+          <div class="card-title">年齢分布の影響</div>
+        </div>
+        <div class="card-subtitle">歌える中心層の偏り</div>
+
+        <div class="vs-layout">
+          <div class="vs-box positive">
+            <div class="vs-title">主力層（割合が高い層）</div>
+            <ul>
+              <li>▶ 現在30代後半〜40代前半</li>
+              <li>▶ 当時V系・バンド系を聴いていた層</li>
+              <li>▶ ニコ動・カラオケ文化と重なった層</li>
+            </ul>
+          </div>
+          <div class="vs-box negative">
+            <div class="vs-title">非主力層（日本全体母集団で割合を下げる層）</div>
+            <ul>
+              <li>▶ 10代以下：接触率が低い</li>
+              <li>▶ 50代以上：認知率が低い</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+
+      <!-- 根拠4 -->
+      <div class="card">
+        <div class="card-header">
+          <div class="card-number">4</div>
+          <div class="card-title">「歌える」の基準設定</div>
+        </div>
+        <div class="card-subtitle">基準を厳しくするとさらに減る</div>
+
+        <p style="font-size: var(--fs-min); margin-bottom: 1rem;">
+          今回の定義は<b>「一般的なカラオケで最後まで歌唱可能」</b>としています。
+        </p>
+
+        <div class="vs-layout">
+          <div class="vs-box positive">
+            <div class="vs-title">本推測（3〜8%）に含めているもの</div>
+            <ul>
+              <li>✔️ 音程が多少ズレる</li>
+              <li>✔️ 完璧再現ではない</li>
+              <li>✔️ キー変更あり</li>
+              <li>✔️ 雰囲気歌唱</li>
+            </ul>
+          </div>
+          <div class="vs-box negative">
+            <div class="vs-title">逆にこれらを要求すると…（1〜2%未満へ）</div>
+            <ul>
+              <li>❌ 原キー安定</li>
+              <li>❌ マオ風再現</li>
+              <li>❌ 高音完全維持</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- 比較感覚 -->
+  <div class="section">
+    <h2 class="section-title">比較感覚（体感的な位置づけ）</h2>
+    <div class="chart-container">
+      
+      <!-- グラフ全体の最大幅を約40%基準にして視覚化 -->
+      <div class="chart-row">
+        <div class="chart-label">残酷な天使のテーゼ</div>
+        <div class="chart-bar-area">
+          <div class="chart-bar bg-gray" style="width: 80%;">25〜40%</div>
+        </div>
+      </div>
+
+      <div class="chart-row">
+        <div class="chart-label">小さな恋のうた</div>
+        <div class="chart-bar-area">
+          <div class="chart-bar bg-gray" style="width: 70%;">20〜35%</div>
+        </div>
+      </div>
+
+      <div class="chart-row">
+        <div class="chart-label">HANABI</div>
+        <div class="chart-bar-area">
+          <div class="chart-bar bg-blue" style="width: 50%;">15〜25%</div>
+        </div>
+      </div>
+
+      <div class="chart-row">
+        <div class="chart-label" style="color: var(--accent);">夏恋</div>
+        <div class="chart-bar-area">
+          <div class="chart-bar bg-red" style="width: 16%;">3〜8%</div>
+        </div>
+      </div>
+
+      <div class="chart-row">
+        <div class="chart-label">Driver's High</div>
+        <div class="chart-bar-area">
+          <div class="chart-bar bg-gray" style="width: 10%;">2〜5%</div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- 注意点 -->
+  <div class="section" style="margin-bottom: 0;">
+    <div class="notes-box">
+      <h4>📌 注意点（推測の限界）</h4>
+      <p style="font-size: var(--fs-min); color: var(--text-muted); margin-bottom: 1rem;">
+        これは厳密な統計データではなく、以下の要素を基にした推測です。
+      </p>
+      <ul>
+        <li>カラオケ普及率</li>
+        <li>世代別接触率</li>
+        <li>一般男性の音域分布</li>
+        <li>J-POP難易度感</li>
+        <li>V系楽曲の一般浸透度</li>
+      </ul>
+    </div>
+  </div>
+
+</div>
+
+</body>
+</html>
